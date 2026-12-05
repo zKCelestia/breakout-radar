@@ -74,7 +74,7 @@ export function features(g: Game, D: number): number[] {
   const ll = Math.log(lvl + 1);
   return [
     1,
-    Math.log((g.visits + F) / 1e5),
+    Math.log(Math.max(g.visits + F, 1) / 1e5),
     ll,
     g7,
     gall,
@@ -94,7 +94,7 @@ export function features(g: Game, D: number): number[] {
     D * ses,
     isNew * fav,
     isNew * ses,
-    D * Math.log((g.visits + F) / 1e5),
+    D * Math.log(Math.max(g.visits + F, 1) / 1e5),
     gb * 30 + ll,
     gb * fav,
     gb * ses,
@@ -128,21 +128,19 @@ export function scoreGames(snap: Snap): { D: number; list: { id: string; z: numb
       const x = features(g, D);
       let y = 0;
       for (let i = 0; i < x.length; i++) y += m.w[i] * x[i];
-      return { id: g.id, z: (y - Math.log(100000 - g.visits + 1)) / m.sig[x[7]] };
+      const z = (y - Math.log(100000 - g.visits + 1)) / m.sig[x[7]];
+      return { id: g.id, z: Number.isFinite(z) ? z : -1e9 };
     })
     .sort((a, b) => b.z - a.z || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { D, list };
 }
 
-// How many to list, from the kind of week the platform drift points to. A null week
-// (drift near -0.14 in practice, quiet weeks -0.01 to -0.08) gets an empty list; near the
-// boundary the best candidate's strength tips it a little either way.
+// How many to list, from the kind of week the platform drift points to: a null week
+// (drift -0.13 to -0.15 in practice; quiet weeks -0.01 to -0.08) gets an empty list.
 export function rank(snap: Snap): string[] {
   const { D, list } = scoreGames(snap);
-  const top = list.length ? list[0].z : -9;
-  const tilt = Math.max(-0.015, Math.min(0.015, 0.02 * (top + 0.55)));
   let k: number;
-  if (D + tilt < -0.1) k = 0;
+  if (D < -0.1) k = 0;
   else if (D < -0.02) k = Math.min(3, Math.max(2, list.filter((x) => x.z > -1).length));
   else if (D < 0.1) k = 6;
   else k = 10;

@@ -117,13 +117,16 @@ export function scoreGames(snap: Snap): { D: number; list: { id: string; z: numb
 }
 
 // How many to list, from the kind of week the platform drift points to: a null week
-// (drift -0.13 to -0.15 in practice; quiet weeks -0.01 to -0.08) gets an empty list.
+// A week where nothing breaks out is slower (drift), weaker (fewer growing games) and
+// has no strong candidate (top z): it gets an empty list.
 export function rank(snap: Snap): string[] {
   const { D, list } = scoreGames(snap);
+  const old = snap.games.filter((g) => g.days_since_release >= 14);
+  const grow = old.filter((g) => slope(g.daily_visits) > 0.05).length / Math.max(1, old.length);
   let k: number;
-  if (D < -0.1) k = 0;
-  else if (D < -0.02) k = Math.min(3, Math.max(2, list.filter((x) => x.z > -1).length));
-  else if (D < 0.1) k = 6;
+  if (D + 0.5 * grow + 0.03 * (list.length ? list[0].z : 0) < -0.065) k = 0;
+  else if (D < -0.02) k = 2;
+  else if (D < 0.1) k = Math.min(6, Math.max(4, list.filter((x) => x.z > -1).length));
   else k = 10;
   return list.slice(0, k).map((x) => x.id);
 }

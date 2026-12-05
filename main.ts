@@ -87,7 +87,6 @@ export function features(g: Game, D: number): number[] {
     Math.log(g.visits + 1),
     D * gb,
     spike,
-    // 14.. candidates
     h >= 8 ? slope(dv.slice(-4)) - slope(dv.slice(-8, -4)) : 0,
     Math.log(g.days_since_release),
     D * ll,
@@ -97,40 +96,54 @@ export function features(g: Game, D: number): number[] {
     isNew * ses,
     D * Math.log((g.visits + F) / 1e5),
     gb * 30 + ll,
+    gb * fav,
+    gb * ses,
   ];
 }
 const GCAP = 0.12;
 
-// Ridge regression of log(visits in the next 30 days + 100) on the features above,
-// fitted on the 12 practice snapshots; SIG is the residual spread (established, launch).
-const W: number[] = [4.13938, 0.0292982, 0.838742, -2.32239, 5.02594, 0.108049, 0.132561, 0.0345322,
-  -0.110647, -0.0103103, 1.34285, -0.0785027, 10.0426, 0.283193, -0.313131, 0.0458981, -0.0575612,
-  0.27493, 0.853632, 0.0554667, 0.250334, 0.18541, 0.134681];
-const SIG = [0.532352, 0.967959];
+// Ridge regressions of log(visits in the next 30 days + 100) on the features above,
+// fitted on the 12 practice snapshots: one on the viral weeks (drift above 0.1), one on
+// the others. SIG is each one's residual spread for (established games, launches).
+const VIRAL = {
+  w: [6.81456, 0.115726, 0.381408, 1.49028, 4.83773, 0.043922, 0.213712, 0.211357, -0.0691247, -7.26963,
+    -2.68594, -0.0449583, -10.0108, 0.35701, -1.09287, -0.0922917, 1.23754, 0.0883565, 0.467578, -0.0249824,
+    0.25941, 0.277561, 0.108672, 1.50758, 1.5759],
+  sig: [0.623801, 1.1757],
+};
+const OTHER = {
+  w: [4.18675, 0.037532, 0.610052, -3.85095, 3.36136, 0.0884576, 0.0721735, -0.0147892, -0.0568276, 1.16535,
+    1.44777, -0.0160874, 13.9262, 0.219419, -0.150506, 0.0178256, -0.147412, -0.186181, 0.248109, 0.0870527,
+    0.21424, 0.265272, 0.294965, 1.26456, 1.18003],
+  sig: [0.453596, 0.853757],
+};
 
 // z: how many residual spreads the predicted 30-day visits stand above what the game still needs.
 export function scoreGames(snap: Snap): { D: number; list: { id: string; z: number }[] } {
   const D = drift(snap.games);
+  const m = D > 0.1 ? VIRAL : OTHER;
   const list = snap.games
     .filter((g) => g.visits < 25000)
     .map((g) => {
       const x = features(g, D);
       let y = 0;
-      for (let i = 0; i < x.length; i++) y += W[i] * x[i];
-      return { id: g.id, z: (y - Math.log(100000 - g.visits + 1)) / SIG[x[7]] };
+      for (let i = 0; i < x.length; i++) y += m.w[i] * x[i];
+      return { id: g.id, z: (y - Math.log(100000 - g.visits + 1)) / m.sig[x[7]] };
     })
     .sort((a, b) => b.z - a.z || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { D, list };
 }
 
-// How many to list, from the kind of week the platform drift points to:
-// null (empty list), quiet, normal or viral.
+// How many to list, from the kind of week the platform drift points to. A null week
+// (drift near -0.14 in practice, quiet weeks -0.01 to -0.08) gets an empty list; near the
+// boundary the best candidate's strength tips it a little either way.
 export function rank(snap: Snap): string[] {
   const { D, list } = scoreGames(snap);
   const top = list.length ? list[0].z : -9;
+  const tilt = Math.max(-0.015, Math.min(0.015, 0.02 * (top + 0.55)));
   let k: number;
-  if (D + 0.02 * (top + 0.4) < -0.1) k = 0;
-  else if (D < -0.02) k = 3;
+  if (D + tilt < -0.1) k = 0;
+  else if (D < -0.02) k = Math.min(3, Math.max(2, list.filter((x) => x.z > -1).length));
   else if (D < 0.1) k = 6;
   else k = 10;
   return list.slice(0, k).map((x) => x.id);

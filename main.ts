@@ -47,10 +47,8 @@ export const features = (g, D) => {
 
 // Ridge regressions of log(next 30 days' visits + 100) on the features, fitted on the practice
 // weeks, then the residual spreads of established games and of launches.
-const VIRAL = [5.66804, 0.159358, 0.0391258, 0.081608, -4.41631, 0.640627, 5.31117, -0.0868575, -0.209425,
-  -0.154276, 1.5262, 0.257, 1.47407, 1.91811, 2.72872, 0.640449, 1.18696];
-const OTHER = [4.40253, 0.0691762, -0.358035, 0.0519838, 2.37416, 0.804356, 1.42356, -0.0880249, 11.1263,
-  -0.0603832, -0.485237, 0.294358, 0.670412, 1.90743, 4.12735, 0.467766, 0.852653];
+const VIRAL = [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187];
+const OTHER = [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.485, .294, .67, 1.907, 4.13, .4678, .853];
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input', O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 for (const f of fs.readdirSync(I)) {

@@ -137,7 +137,8 @@ export function rank(snap: Snap): string[] {
 }
 
 function main(): void {
-  const inDir = process.argv[2] ?? '/input', outDir = process.argv[3] ?? '/output';
+  const inDir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
   for (const f of fs.readdirSync(inDir).sort()) {
     if (!f.endsWith('.in')) continue;
     const snap = JSON.parse(fs.readFileSync(path.join(inDir, f), 'utf8')) as Snap;

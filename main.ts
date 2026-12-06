@@ -6,7 +6,7 @@ let R;
 const fit = v => {
   const n = v.length, y = v.map(x => log(x + 10)), m = sum(y) / n, c = (n - 1) / 2;
   let a = 0, b = 0, d = 0;
-  y.map((t, i) => { a += (i - c) * (t - m); b += (i - c) ** 2; d += (t - m) ** 2; });
+  y.map((t, i) => { i -= c; t -= m; a += i * t; b += i * i; d += t * t; });
   R = a * a / b / d;
   return a / b;
 };

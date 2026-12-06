@@ -11,7 +11,7 @@ const L = (v) => {
   const n = v.length, y = v.map((x) => log(x + 10)), m = S(y) / n, c = (n - 1) / 2;
   let a = 0, b = 0, d = 0;
   y.forEach((t, i) => { a += (i - c) * (t - m); b += (i - c) ** 2; d += (t - m) ** 2; });
-  return [a / b, d ? (a * a) / b / d : 0];
+  return [a / b, d ? a * a / b / d : 0];
 };
 
 for (const f of fs.readdirSync('/input')) {

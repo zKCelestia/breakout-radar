@@ -22,7 +22,7 @@ for (const f of fs.readdirSync('/input')) {
   const z = G.filter((g) => g.visits < 25000).map((g) => {
     const a = g.days_since_release, u = g.daily_visits.slice(-a);
     let v = u, F = 0;
-    for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(M(v.slice(j - 3, j)), 20)) { v = v.slice(0, j); break; }
+    for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(M(v.slice(j - 3, j)), 20)) v = v.slice(0, j);
     v = v.map((x, i) => min(x, 1.6 * M(v.slice(max(0, i - 2), i + 3)) + 5));
     const h = v.length > 2, l = M(v.slice(-3)), e = h ? L(v)[0] : 0,
       q = max(-0.1, min(0.12, h ? (L(v.slice(-7))[0] + e) / 2 : 0));

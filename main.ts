@@ -1,12 +1,12 @@
 import fs from 'fs';
 const { log, max, min } = Math;
-const S = (a) => a.reduce((x, y) => x + y, 0);
-const M = (a) => {
+const S = a => a.reduce((x, y) => x + y, 0);
+const M = a => {
   const s = [...a].sort((x, y) => x - y), n = s.length;
   return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
 };
-const L = (v) => {
-  const n = v.length, y = v.map((x) => log(x + 10)), m = S(y) / n, c = (n - 1) / 2;
+const L = v => {
+  const n = v.length, y = v.map(x => log(x + 10)), m = S(y) / n, c = (n - 1) / 2;
   let a = 0, b = 0, d = 0;
   y.forEach((t, i) => { a += (i - c) * (t - m); b += (i - c) ** 2; d += (t - m) ** 2; });
   return [a / b, d ? a * a / b / d : 0];
@@ -14,12 +14,12 @@ const L = (v) => {
 for (const f of fs.readdirSync('/input')) {
   if (!f.endsWith('.in')) continue;
   const G = JSON.parse(fs.readFileSync('/input/' + f)).games,
-    r = G.filter((g) => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
-    .map((g) => S(g.daily_visits.slice(7)) / max(S(g.daily_visits.slice(0, 7)), 1) - 1),
+    r = G.filter(g => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
+    .map(g => S(g.daily_visits.slice(7)) / max(S(g.daily_visits.slice(0, 7)), 1) - 1),
     D = r.length ? M(r) : 0, w = D > .1
     ? [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187]
     : [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.485, .294, .67, 1.907, 4.13, .4678, .853];
-  const z = G.filter((g) => g.visits < 25000).map((g) => {
+  const z = G.filter(g => g.visits < 25000).map(g => {
     const a = g.days_since_release, u = g.daily_visits.slice(-a);
     let v = u, F = 0;
     for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(M(v.slice(j - 3, j)), 20)) v = v.slice(0, j);
@@ -33,7 +33,7 @@ for (const f of fs.readdirSync('/input')) {
     g.z = (S(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + n];
     return g;
   }).sort((a, b) => b.z - a.z);
-  const o = G.filter((g) => g.days_since_release > 13), k = D + .5 * o.filter((g) => L(g.daily_visits)[0] > .05).length / (o.length || 1) + .03 * z[0]?.z < -.065 ? 0
-    : D < -.02 ? 2 : D < .1 ? min(6, max(4, z.filter((x) => x.z > -1).length)) : 10;
-  fs.writeFileSync('/output/' + f.slice(0, -3) + '.out', JSON.stringify(z.slice(0, k).map((x) => x.id)));
+  const o = G.filter(g => g.days_since_release > 13), k = D + .5 * o.filter(g => L(g.daily_visits)[0] > .05).length / (o.length || 1) + .03 * z[0]?.z < -.065 ? 0
+    : D < -.02 ? 2 : D < .1 ? min(6, max(4, z.filter(x => x.z > -1).length)) : 10;
+  fs.writeFileSync('/output/' + f.slice(0, -3) + '.out', JSON.stringify(z.slice(0, k).map(x => x.id)));
 }

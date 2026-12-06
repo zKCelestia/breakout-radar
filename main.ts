@@ -20,11 +20,10 @@ for (const f of readdirSync('/input')) if (f.endsWith('.in')) {
   const z = G.filter(g => g.visits < 25000).map(g => {
     const A = g.days_since_release, V = g.daily_visits.slice(-A);
     let v = V;
-    for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(M(v.slice(j - 3, j)), 20)) { v = v.slice(0, j); break; }
+    for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(M(v.slice(j - 3, j)), 20)) v = v.slice(0, j);
     v = v.map((x, i) => min(x, 1.6 * M(v.slice(max(0, i - 2), i + 3)) + 5));
-    const h = v.length > 2, l = M(v.slice(-3)), a = h ? fit(v) : 0;
+    let F = 0, s, h = v.length > 2, l = M(v.slice(-3)), a = h ? fit(v) : 0;
     const b = max(-.1, min(.12, h ? (fit(v.slice(-7)) + a) / 2 : 0));
-    let F = 0, s;
     for (let t = 1; t < 31; t++) F += l * exp(b * t);
     const n = A < 5, L = log(l + 1), S = log(g.avg_session_min + 1);
     const x = [1, log(max(g.visits + F, 1) / 100000), n, log(g.visits + 1), D, L, a, n * L,

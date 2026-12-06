@@ -14,13 +14,13 @@ const fit = (v) => {
   return [a / b, d ? (a * a) / b / d : 0];
 };
 
-export const drift = (games) => {
+const drift = (games) => {
   const r = games.filter((g) => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
     .map((g) => sum(g.daily_visits.slice(7)) / max(sum(g.daily_visits.slice(0, 7)), 1) - 1);
   return r.length ? median(r) : 0;
 };
 
-export const features = (g, D) => {
+const features = (g, D) => {
   const age = g.days_since_release, all = g.daily_visits.slice(-age);
   let v = all;
   for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(median(v.slice(j - 3, j)), 20)) { v = v.slice(0, j); break; }

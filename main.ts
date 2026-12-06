@@ -23,8 +23,7 @@ for (const f of fs.readdirSync('/input')) {
     const [b, c] = u.length > 4 ? L(u) : [0, 0], n = +(a < 5), s = log(g.avg_session_min + 1),
       x = [1, log(max(g.visits + F, 1) / 1e5), n, log(g.visits + 1), D, log(l + 1), e, n * log(l + 1),
       D * q, log(a), D * s, n * s, q * log(g.favorites / max(g.visits, 1) + .005), q * s, c > .8 ? b : 0];
-    g.z = (S(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + n];
-    return g;
+    return g.z = (S(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + n], g;
   }).sort((a, b) => b.z - a.z);
   const o = G.filter(g => g.days_since_release > 13), k = D + .5 * o.filter(g => L(g.daily_visits)[0] > .05).length / (o.length || 1) + .03 * z[0]?.z < -.065 ? 0
     : D < -.02 ? 2 : D < .1 ? min(6, max(4, z.filter(x => x.z > -1).length)) : 10;

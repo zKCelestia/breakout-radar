@@ -1,8 +1,5 @@
 import fs from 'fs';
-const { log, max, min } = Math, S = a => a.reduce((x, y) => x + y, 0), M = a => {
-  const s = [...a].sort((x, y) => x - y), n = s.length;
-  return (s[n - 1 >> 1] + s[n >> 1]) / 2;
-}, L = v => {
+const { log, max, min } = Math, S = a => a.reduce((x, y) => x + y, 0), M = a => (a = [...a].sort((x, y) => x - y), a[a.length - 1 >> 1] + a[a.length >> 1]) / 2, L = v => {
   const n = v.length, y = v.map(x => log(x + 10)), m = S(y) / n, c = (n - 1) / 2;
   let a = 0, b = 0, d = 0;
   y.forEach((t, i) => { a += (i - c) * (t - m); b += (i - c) ** 2; d += (t - m) ** 2; });

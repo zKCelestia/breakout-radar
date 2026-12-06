@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+let w;
 const { log, max, min, exp } = Math;
 const s = a => a.reduce((x, y) => x + y, 0);
 const I = a => (a.sort((x, y) => x - y)[a.length - 1 >> 1] + a[a.length >> 1]) / 2;
-let w;
 const O = v => {
   const n = v.length, y = v.map(x => log(x + 10)), e = s(y) / n, c = (n - 1) / 2;
   let a = 0, o = 0, d = 0;
@@ -23,7 +23,7 @@ for (const f of readdirSync('/input')) if (f.endsWith('.in')) {
     v = v.map((x, b) => min(x, 1.6 * I(v.slice(max(0, b - 2), b + 3)) + 5));
     const G = v.length > 2, h = I(v.slice(-3)), a = G ? O(v) : 0;
     const n = C < 5, B = log(h + 1), A = log(p.avg_session_min + 1), o = max(-.1, min(.12, G ? (O(v.slice(-7)) + a) / 2 : 0));
-    for (let t = 1; t < 31; t++) F += h * exp(o * t);
+    for (let t = 1; t < 31;) F += h * exp(o * t++);
     return [([1, log(max(p.visits + F, 1) / 100000), n, log(p.visits + 1), D, B, a, n * B,
       D * o, log(C), D * A, n * A, o * log(p.favorites / max(p.visits, 1) + .005), o * A, E.length > 4 && (s = O(E), w > .8) ? s : 0].reduce((y, v, b) => y + v * T[b], 0) - log(100001 - p.visits)) / T[15 + n], p.id];
   }).sort((x, y) => y[0] - x[0]);

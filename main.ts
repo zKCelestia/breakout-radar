@@ -18,17 +18,14 @@ for (const f of readdirSync('/input')) if (f.endsWith('.in')) {
     ? [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187]
     : [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.485, .294, .67, 1.907, 4.13, .4678, .853];
   const z = G.filter(g => g.visits < 25000).map(g => {
-    const A = g.days_since_release, V = g.daily_visits.slice(-A);
-    let v = V;
+    let A = g.days_since_release, V = g.daily_visits.slice(-A), v = V, F = 0, s;
     for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(M(v.slice(j - 3, j)), 20)) v = v.slice(0, j);
     v = v.map((x, i) => min(x, 1.6 * M(v.slice(max(0, i - 2), i + 3)) + 5));
-    let F = 0, s, h = v.length > 2, l = M(v.slice(-3)), a = h ? fit(v) : 0;
-    const b = max(-.1, min(.12, h ? (fit(v.slice(-7)) + a) / 2 : 0));
+    const h = v.length > 2, l = M(v.slice(-3)), a = h ? fit(v) : 0;
+    const n = A < 5, L = log(l + 1), S = log(g.avg_session_min + 1), b = max(-.1, min(.12, h ? (fit(v.slice(-7)) + a) / 2 : 0));
     for (let t = 1; t < 31; t++) F += l * exp(b * t);
-    const n = A < 5, L = log(l + 1), S = log(g.avg_session_min + 1);
-    const x = [1, log(max(g.visits + F, 1) / 100000), n, log(g.visits + 1), D, L, a, n * L,
-      D * b, log(A), D * S, n * S, b * log(g.favorites / max(g.visits, 1) + .005), b * S, V.length > 4 && (s = fit(V), R > .8) ? s : 0];
-    return [(x.reduce((y, v, i) => y + v * w[i], 0) - log(100001 - g.visits)) / w[15 + n], g.id];
+    return [([1, log(max(g.visits + F, 1) / 100000), n, log(g.visits + 1), D, L, a, n * L,
+      D * b, log(A), D * S, n * S, b * log(g.favorites / max(g.visits, 1) + .005), b * S, V.length > 4 && (s = fit(V), R > .8) ? s : 0].reduce((y, v, i) => y + v * w[i], 0) - log(100001 - g.visits)) / w[15 + n], g.id];
   }).sort((x, y) => y[0] - x[0]);
   const o = G.filter(g => g.days_since_release > 13);
   const k = D + .5 * o.filter(g => fit(g.daily_visits) > .05).length / (o.length || 1) + .03 * z[0]?.[0] < -.065 ? 0

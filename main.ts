@@ -26,7 +26,7 @@ for (const f of fs.readdirSync('/input')) {
     v = v.map((x, i) => min(x, 1.6 * M(v.slice(max(0, i - 2), i + 3)) + 5));
     const h = v.length > 2, l = M(v.slice(-3)), e = h ? L(v)[0] : 0,
       q = max(-0.1, min(0.12, h ? (L(v.slice(-7))[0] + e) / 2 : 0));
-    for (let t = 1; t <= 30; t++) F += l * Math.exp(q * t);
+    for (let t = 0; t++ < 30;) F += l * Math.exp(q * t);
     const [b, c] = u.length > 4 ? L(u) : [0, 0], n = +(a < 5), k = log(l + 1), s = log(g.avg_session_min + 1),
       x = [1, log(max(g.visits + F, 1) / 1e5), n, log(g.visits + 1), D, k, e, n * k,
       D * q, log(a), D * s, n * s, q * log(g.favorites / max(g.visits, 1) + 0.005), q * s, c > 0.8 ? b : 0];

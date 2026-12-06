@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+import fs from 'fs';
 
 const { log, max, min } = Math;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -32,11 +32,11 @@ for (const f of fs.readdirSync('/input')) {
     let F = 0;
     for (let t = 1; t <= 30; t++) F += lvl * Math.exp(gb * t);
     const [b, r2] = all.length > 4 ? fit(all) : [0, 0];
-    const n = age < 5 ? 1 : 0, ll = log(lvl + 1), ses = log(g.avg_session_min + 1);
+    const n = +(age < 5), ll = log(lvl + 1), ses = log(g.avg_session_min + 1);
     const fav = log(g.favorites / max(g.visits, 1) + 0.005);
     const x = [1, log(max(g.visits + F, 1) / 1e5), n, log(g.visits + 1), D, ll, gall, n * ll,
       D * gb, log(age), D * ses, n * ses, gb * fav, gb * ses, r2 > 0.8 ? b : 0];
-    return { id: g.id, z: (sum(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + x[2]] };
+    return { id: g.id, z: (sum(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + n] };
   }).sort((a, b) => b.z - a.z);
   const old = games.filter((g) => g.days_since_release > 13);
   const grow = old.filter((g) => fit(g.daily_visits)[0] > 0.05).length / (old.length || 1);

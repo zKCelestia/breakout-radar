@@ -7,7 +7,7 @@ const { log, max, min } = Math, S = a => a.reduce((x, y) => x + y, 0), M = a => 
 for (const f of fs.readdirSync('/input')) {
   if (!f.endsWith('.in')) continue;
   const G = JSON.parse(fs.readFileSync('/input/' + f)).games,
-    r = G.filter(g => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
+    r = G.filter(g => g.visits >= 25000 && g.days_since_release > 29 && g.daily_visits.length > 13)
     .map(g => S(g.daily_visits.slice(7)) / max(S(g.daily_visits.slice(0, 7)), 1) - 1),
     D = r.length ? M(r) : 0, w = D > .1
     ? [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187]

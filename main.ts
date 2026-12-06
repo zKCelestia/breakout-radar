@@ -14,22 +14,6 @@ const fit = (v) => {
   return [a / b, d ? (a * a) / b / d : 0];
 };
 
-const features = (g, D) => {
-  const age = g.days_since_release, all = g.daily_visits.slice(-age);
-  let v = all;
-  for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(median(v.slice(j - 3, j)), 20)) { v = v.slice(0, j); break; }
-  v = v.map((x, i) => min(x, 1.6 * median(v.slice(max(0, i - 2), i + 3)) + 5));
-  const h = v.length, lvl = median(v.slice(-3)), gall = h > 2 ? fit(v)[0] : 0;
-  const gb = max(-0.1, min(0.12, h > 2 ? (fit(v.slice(-7))[0] + gall) / 2 : 0));
-  let F = 0;
-  for (let t = 1; t <= 30; t++) F += lvl * Math.exp(gb * t);
-  const [b, r2] = all.length > 4 ? fit(all) : [0, 0];
-  const n = age < 5 ? 1 : 0, ll = log(lvl + 1), ses = log(g.avg_session_min + 1);
-  const fav = log(g.favorites / max(g.visits, 1) + 0.005);
-  return [1, log(max(g.visits + F, 1) / 1e5), n, log(g.visits + 1), D, ll, gall, n * ll,
-    D * gb, log(age), D * ses, n * ses, gb * fav, gb * ses, r2 > 0.8 ? b : 0];
-};
-
 const VIRAL = [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187];
 const OTHER = [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.485, .294, .67, 1.907, 4.13, .4678, .853];
 
@@ -40,7 +24,19 @@ for (const f of fs.readdirSync('/input')) {
     .map((g) => sum(g.daily_visits.slice(7)) / max(sum(g.daily_visits.slice(0, 7)), 1) - 1);
   const D = r.length ? median(r) : 0, w = D > 0.1 ? VIRAL : OTHER;
   const z = games.filter((g) => g.visits < 25000).map((g) => {
-    const x = features(g, D);
+    const age = g.days_since_release, all = g.daily_visits.slice(-age);
+    let v = all;
+    for (let j = 3; j < v.length; j++) if (v[j] > 3 * max(median(v.slice(j - 3, j)), 20)) { v = v.slice(0, j); break; }
+    v = v.map((x, i) => min(x, 1.6 * median(v.slice(max(0, i - 2), i + 3)) + 5));
+    const h = v.length, lvl = median(v.slice(-3)), gall = h > 2 ? fit(v)[0] : 0;
+    const gb = max(-0.1, min(0.12, h > 2 ? (fit(v.slice(-7))[0] + gall) / 2 : 0));
+    let F = 0;
+    for (let t = 1; t <= 30; t++) F += lvl * Math.exp(gb * t);
+    const [b, r2] = all.length > 4 ? fit(all) : [0, 0];
+    const n = age < 5 ? 1 : 0, ll = log(lvl + 1), ses = log(g.avg_session_min + 1);
+    const fav = log(g.favorites / max(g.visits, 1) + 0.005);
+    const x = [1, log(max(g.visits + F, 1) / 1e5), n, log(g.visits + 1), D, ll, gall, n * ll,
+      D * gb, log(age), D * ses, n * ses, gb * fav, gb * ses, r2 > 0.8 ? b : 0];
     return { id: g.id, z: (sum(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + x[2]] };
   }).sort((a, b) => b.z - a.z);
   const old = games.filter((g) => g.days_since_release > 13);

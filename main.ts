@@ -14,15 +14,14 @@ const fit = (v) => {
   return [a / b, d ? (a * a) / b / d : 0];
 };
 
-const VIRAL = [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187];
-const OTHER = [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.485, .294, .67, 1.907, 4.13, .4678, .853];
-
 for (const f of fs.readdirSync('/input')) {
   if (!f.endsWith('.in')) continue;
   const { games } = JSON.parse(fs.readFileSync('/input/' + f));
   const r = games.filter((g) => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
     .map((g) => sum(g.daily_visits.slice(7)) / max(sum(g.daily_visits.slice(0, 7)), 1) - 1);
-  const D = r.length ? median(r) : 0, w = D > 0.1 ? VIRAL : OTHER;
+  const D = r.length ? median(r) : 0, w = D > 0.1
+    ? [5.668, .16, .04, .0816, -4.42, .641, 5.31, -.08686, -.21, -.1543, 1.526, .257, 1.474, 1.918, 2.729, .6404, 1.187]
+    : [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.485, .294, .67, 1.907, 4.13, .4678, .853];
   const z = games.filter((g) => g.visits < 25000).map((g) => {
     const age = g.days_since_release, all = g.daily_visits.slice(-age);
     let v = all;

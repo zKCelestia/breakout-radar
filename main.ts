@@ -32,8 +32,7 @@ for (const f of fs.readdirSync('/input')) {
       D * q, log(a), D * s, n * s, q * log(g.favorites / max(g.visits, 1) + 0.005), q * s, c > 0.8 ? b : 0];
     return { id: g.id, z: (S(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + n] };
   }).sort((a, b) => b.z - a.z);
-  const o = G.filter((g) => g.days_since_release > 13);
-  const k = D + 0.5 * o.filter((g) => L(g.daily_visits)[0] > 0.05).length / (o.length || 1) + 0.03 * z[0]?.z < -0.065 ? 0
+  const o = G.filter((g) => g.days_since_release > 13), k = D + 0.5 * o.filter((g) => L(g.daily_visits)[0] > 0.05).length / (o.length || 1) + 0.03 * z[0]?.z < -0.065 ? 0
     : D < -0.02 ? 2 : D < 0.1 ? min(6, max(4, z.filter((x) => x.z > -1).length)) : 10;
   fs.writeFileSync('/output/' + f.slice(0, -3) + '.out', JSON.stringify(z.slice(0, k).map((x) => x.id)));
 }

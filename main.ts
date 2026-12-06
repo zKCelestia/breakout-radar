@@ -14,12 +14,6 @@ const fit = (v) => {
   return [a / b, d ? (a * a) / b / d : 0];
 };
 
-const drift = (games) => {
-  const r = games.filter((g) => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
-    .map((g) => sum(g.daily_visits.slice(7)) / max(sum(g.daily_visits.slice(0, 7)), 1) - 1);
-  return r.length ? median(r) : 0;
-};
-
 const features = (g, D) => {
   const age = g.days_since_release, all = g.daily_visits.slice(-age);
   let v = all;
@@ -42,7 +36,9 @@ const OTHER = [4.403, .07, -.36, .052, 2.4, .8044, 1.42, -.088, 10, -.0604, -.48
 for (const f of fs.readdirSync('/input')) {
   if (!f.endsWith('.in')) continue;
   const { games } = JSON.parse(fs.readFileSync('/input/' + f));
-  const D = drift(games), w = D > 0.1 ? VIRAL : OTHER;
+  const r = games.filter((g) => g.visits >= 25000 && g.days_since_release >= 30 && g.daily_visits.length > 13)
+    .map((g) => sum(g.daily_visits.slice(7)) / max(sum(g.daily_visits.slice(0, 7)), 1) - 1);
+  const D = r.length ? median(r) : 0, w = D > 0.1 ? VIRAL : OTHER;
   const z = games.filter((g) => g.visits < 25000).map((g) => {
     const x = features(g, D);
     return { id: g.id, z: (sum(x.map((v, i) => v * w[i])) - log(100001 - g.visits)) / w[15 + x[2]] };
